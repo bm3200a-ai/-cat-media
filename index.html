@@ -1,0 +1,211 @@
+import { useState } from "react";
+
+export default function CatApp() {
+  const [preview, setPreview] = useState(null);
+  const [filter, setFilter] = useState("none");
+  const [overlayText, setOverlayText] = useState("#CAT");
+  const [sticker, setSticker] = useState("🐱");
+  const [onlineUsers] = useState([
+    "LunaCat",
+    "PixelPaw",
+    "NeoTiger",
+    "DevTiger",
+    "SkyKitty",
+  ]);
+
+  const handleFile = (file) => {
+    if (file) setPreview(URL.createObjectURL(file));
+  };
+  const [posts] = useState([
+    { id: 1, user: "LunaCat", text: "Erster viral Post auf #CAT 🚀" },
+    { id: 2, user: "NeoTiger", text: "Neue Reels & Stories heute 🔥" },
+    { id: 3, user: "PixelPaw", text: "Gaming Community wächst 🎮" },
+  ]);
+
+  return (
+    <div className="min-h-screen bg-gray-100 text-gray-900">
+      <header className="bg-white shadow-md px-6 py-4 flex justify-between items-center sticky top-0 z-10">
+        <h1 className="text-4xl font-bold">#CAT</h1>
+        <div className="flex gap-3">
+          <button className="px-4 py-2 rounded-xl bg-black text-white">Login</button>
+          <button className="px-4 py-2 rounded-xl border">Registrieren</button>
+        </div>
+      </header>
+
+      <div className="grid md:grid-cols-5 gap-5 p-6">
+        <aside className="bg-white rounded-2xl shadow p-5 space-y-3">
+          <h2 className="font-bold text-xl">Navigation</h2>
+          <div>🏠 Feed</div>
+          <div>🎥 Reels</div>
+          <div>💬 Chat</div>
+          <div>👥 Gruppen</div>
+          <div>🛒 Marketplace</div>
+          <div>📅 Events</div>
+          <div>🤖 AI Tools</div>
+        </aside>
+
+        <main className="md:col-span-3 space-y-5">
+          <section className="bg-white rounded-2xl shadow p-5">
+            <h2 className="text-2xl font-bold mb-3">Was möchtest du posten?</h2>
+            <textarea
+              className="w-full p-3 border rounded-xl min-h-24"
+              placeholder="Schreib etwas..."
+            />
+            <div className="mt-4 space-y-3">
+              <div
+                className="border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer"
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  handleFile(e.dataTransfer.files?.[0]);
+                }}
+              >
+                <p className="mb-3">📂 Ziehe Bild oder Video hier hinein</p>
+                <input
+                  type="file"
+                  accept="image/*,video/*"
+                  onChange={(e) => handleFile(e.target.files?.[0])}
+                  className="block w-full text-sm"
+                />
+              </div>
+
+              {preview && (
+                <div className="rounded-2xl overflow-hidden border p-2">
+                  {preview.match(/\.mp4|blob:/) ? (
+                    <video controls className="w-full rounded-xl">
+                      <source src={preview} />
+                    </video>
+                  ) : (
+                    <div className="space-y-3">
+                      <div className="relative overflow-hidden rounded-xl max-h-96 resize">
+                        <img
+                          src={preview}
+                          alt="Upload Vorschau"
+                          className="w-full rounded-xl object-cover"
+                          style={{ filter }}
+                        />
+
+                        <div className="absolute top-4 left-4 text-4xl">{sticker}</div>
+                        <div className="absolute bottom-4 left-4 bg-black/60 text-white px-3 py-2 rounded-xl font-semibold">
+                          {overlayText}
+                        </div>
+                      </div>
+
+                      <div className="space-y-3">
+                        <input
+                          value={overlayText}
+                          onChange={(e) => setOverlayText(e.target.value)}
+                          placeholder="Text aufs Bild"
+                          className="w-full border rounded-xl p-2"
+                        />
+
+                        <div className="flex gap-2 flex-wrap">
+                          {["🐱", "🔥", "⭐", "❤️", "🎉", "🚀"].map((icon) => (
+                            <button
+                              key={icon}
+                              onClick={() => setSticker(icon)}
+                              className="px-3 py-2 rounded-xl border text-xl"
+                            >
+                              {icon}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="flex gap-2 flex-wrap">
+                        {[
+                          ["Normal", "none"],
+                          ["Vintage", "sepia(0.8)"],
+                          ["Bright", "brightness(1.2)"],
+                          ["Mono", "grayscale(1)"],
+                          ["Cool", "contrast(1.2) saturate(1.3)"],
+                        ].map(([name, value]) => (
+                          <button
+                            key={name}
+                            onClick={() => setFilter(value)}
+                            className="px-3 py-2 rounded-xl border text-sm"
+                          >
+                            {name}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="flex gap-3 mt-3 flex-wrap">
+              <button className="px-4 py-2 rounded-xl bg-black text-white">Posten</button>
+              <button className="px-4 py-2 rounded-xl border">📸 Bild</button>
+              <button className="px-4 py-2 rounded-xl border">🎥 Video</button>
+              <button className="px-4 py-2 rounded-xl border">📍 Standort</button>
+            </div>
+          </section>
+
+          <section className="grid md:grid-cols-4 gap-3">
+            {["Story 1", "Story 2", "Story 3", "Live"].map((story) => (
+              <div key={story} className="bg-white rounded-2xl shadow p-6 text-center font-semibold">
+                {story}
+              </div>
+            ))}
+          </section>
+
+          {posts.map((post) => (
+            <article key={post.id} className="bg-white rounded-2xl shadow p-5">
+              <div className="font-bold text-lg">@{post.user}</div>
+              <p className="my-4">{post.text}</p>
+              <div className="flex gap-5 text-sm flex-wrap">
+                <button>❤️ Like</button>
+                <button>💬 Kommentar</button>
+                <button>🔁 Teilen</button>
+                <button>🔖 Speichern</button>
+              </div>
+            </article>
+          ))}
+        </main>
+
+        <aside className="space-y-5">
+          <div className="bg-white rounded-2xl shadow p-5">
+            <h2 className="font-bold text-xl mb-3">Profil</h2>
+            <p>@catfounder</p>
+            <p>Follower: 12.8K</p>
+            <p>Posts: 321</p>
+            <p>Badges: 🏆🔥⭐</p>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow p-5">
+            <h2 className="font-bold text-xl mb-3">Trending</h2>
+            <div>#Cats</div>
+            <div>#Gaming</div>
+            <div>#Reels</div>
+            <div>#Music</div>
+            <div>#AI</div>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow p-5">
+            <h2 className="font-bold text-xl mb-3">Messenger</h2>
+            <div>💬 LunaCat</div>
+            <div>💬 PixelPaw</div>
+            <div>💬 DevTiger</div>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow p-5">
+            <h2 className="font-bold text-xl mb-3">Online jetzt</h2>
+            <div className="space-y-2">
+              {onlineUsers.map((user) => (
+                <div key={user} className="flex items-center gap-2">
+                  <span className="h-3 w-3 rounded-full bg-green-500 inline-block"></span>
+                  <span>@{user}</span>
+                </div>
+              ))}
+            </div>
+            <p className="text-sm mt-3 text-gray-500">
+              Realtime-ready für echte Nutzer (Supabase/Firebase Backend)
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
